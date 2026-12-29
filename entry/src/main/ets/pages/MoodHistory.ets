@@ -114,31 +114,31 @@ struct MoodHistory {
         }.width('100%').margin({ top: 100 })
       } else {
         List({ space: 15 }) {
-          ForEach(this.filteredList, (item: MoodData) => {
+          Repeat<MoodData>(this.filteredList).each((row: RepeatItem<MoodData>) => {
             ListItem() {
               Column() {
                 // 顶部：日期 + 分数
                 Row() {
-                  Text(this.formatDate(item.date))
+                  Text(this.formatDate(row.item.date))
                     .fontSize(14)
                     .fontColor('#999')
                   Blank()
-                  Text(item.moodScore + '分')
+                  Text(row.item.moodScore + '分')
                     .fontSize(16)
                     .fontWeight(FontWeight.Bold)
-                    .fontColor(this.getScoreColor(item.moodScore))
+                    .fontColor(this.getScoreColor(row.item.moodScore))
                 }
                 .width('100%')
                 .margin({ bottom: 10 })
 
                 // 中间：Emoji + 原因
                 Row() {
-                  Text(this.moods[item.moodType] ? this.moods[item.moodType].icon : '❓')
+                  Text(this.moods[row.item.moodType] ? this.moods[row.item.moodType].icon : '❓')
                     .fontSize(40)
                     .margin({ right: 15 })
 
-                  if (item.reason) {
-                    Text(item.reason)
+                  if (row.item.reason) {
+                    Text(row.item.reason)
                       .fontSize(16)
                       .fontColor('#333')
                       .backgroundColor('#F5F7F9')
@@ -151,8 +151,8 @@ struct MoodHistory {
                 .alignItems(VerticalAlign.Top)
 
                 // 日记摘要
-                if (item.diaryContent) {
-                  Text(item.diaryContent)
+                if (row.item.diaryContent) {
+                  Text(row.item.diaryContent)
                     .fontSize(15)
                     .fontColor('#555')
                     .margin({ top: 10 })
@@ -170,11 +170,13 @@ struct MoodHistory {
               .onClick(() => {
                 router.pushUrl({
                   url: 'pages/MoodDetail',
-                  params: item
+                  params: row.item
                 });
               })
             }
           })
+          .key((item: MoodData): string => `${item.id}`)
+          .virtualScroll()
         }
         .width('95%')
         .layoutWeight(1)
